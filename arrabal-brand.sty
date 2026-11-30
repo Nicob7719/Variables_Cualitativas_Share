@@ -1,0 +1,20 @@
+%% Paquete de compatibilidad visual con presentaciones Arrabal-AID.
+%% Reproduccion a partir de las convenciones del proyecto ST1/ST2; no es el binario institucional original.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{arrabal-brand}[2026/11/29 Identidad visual compatible Arrabal]
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\definecolor{arrPurple}{HTML}{3C26F1}
+\definecolor{arrOrange}{HTML}{FF9500}
+\definecolor{arrInk}{HTML}{20243C}
+\definecolor{arrGray}{HTML}{63697A}
+\definecolor{arrFog}{HTML}{F5F4FA}
+\definecolor{arrLavender}{HTML}{ECE9FF}
+\definecolor{arrPale}{HTML}{FFF2DF}
+\definecolor{arrLine}{HTML}{DEDEEA}
+\definecolor{arrGreen}{HTML}{207D69}
+\newcommand{\ArrabalLogoFile}{assets/logo_arrabal_color.png}
+\IfFileExists{\ArrabalLogoFile}{}{\IfFileExists{logo_arrabal_color.png}{\renewcommand{\ArrabalLogoFile}{logo_arrabal_color.png}}{\IfFileExists{arrabal_handbook/logo_arrabal_color.png}{\renewcommand{\ArrabalLogoFile}{arrabal_handbook/logo_arrabal_color.png}}{}}}
+\newcommand{\ArrabalLogo}[1][.42cm]{\IfFileExists{\ArrabalLogoFile}{\includegraphics[height=#1,keepaspectratio]{\ArrabalLogoFile}}{{\sffamily\bfseries\color{arrPurple}ARRABAL\textcolor{arrOrange}{\,\textbullet\,}AID}}}
+\newcommand{\arrkeyword}[1]{{\bfseries\color{arrPurple}#1}}
+\endinput

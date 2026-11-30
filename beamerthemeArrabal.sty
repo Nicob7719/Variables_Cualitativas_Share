@@ -1,0 +1,28 @@
+%% Tema Beamer compatible (recreacion didactica, no copia del tema oficial).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeArrabal}[2026/11/29 Tema compatible Arrabal]
+\RequirePackage{arrabal-brand}
+\RequirePackage{lmodern}
+\RequirePackage{etoolbox}
+\mode<presentation>
+\usefonttheme{professionalfonts}
+\setbeamercolor{normal text}{fg=arrInk,bg=white}
+\setbeamercolor{structure}{fg=arrPurple}
+\setbeamercolor{frametitle}{fg=arrInk,bg=white}
+\setbeamercolor{block title}{fg=arrPurple,bg=arrLavender}
+\setbeamercolor{block body}{fg=arrInk,bg=arrFog}
+\setbeamercolor{block title alerted}{fg=arrInk,bg=arrPale}
+\setbeamercolor{block body alerted}{fg=arrInk,bg=arrPale}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{arrOrange}\scriptsize$\blacktriangleright$}
+\setbeamersize{text margin left=.8cm,text margin right=.8cm}
+\newcommand{\ArrabalUnidad}{ST2-A / Cualitativas}
+\newcommand{\ArrabalSesion}{A / Distribuciones}
+\newcommand{\arrsesion}[1]{\renewcommand{\ArrabalSesion}{#1}}
+\newcommand{\arrunit}[1]{\renewcommand{\ArrabalUnidad}{#1}}
+\setbeamertemplate{headline}{\begin{beamercolorbox}[wd=\paperwidth,ht=.56cm,dp=.10cm,leftskip=.76cm,rightskip=.76cm]{normal text}{\bfseries\scriptsize\color{arrOrange}ARRABAL / BOOTCAMP DATA ANALYST}\hfill{\scriptsize\color{arrPurple}\ArrabalSesion}\quad\ArrabalLogo[.34cm]\end{beamercolorbox}{\color{arrOrange}\rule{\paperwidth}{.7pt}}}
+\setbeamertemplate{frametitle}{\vspace{.12cm}\insertframetitle\par{\color{arrOrange}\rule{2.25cm}{1.4pt}}}
+\setbeamertemplate{footline}{\hbox{\begin{beamercolorbox}[wd=.86\paperwidth,ht=.35cm,dp=.10cm,leftskip=.76cm]{normal text}{\scriptsize\color{arrGray}ARRABAL-AID / SOMOS F5\quad |\quad\ArrabalUnidad}\end{beamercolorbox}\begin{beamercolorbox}[wd=.14\paperwidth,ht=.35cm,dp=.10cm,rightskip=.76cm plus1fil]{normal text}\hfill{\scriptsize\color{arrGray}\insertframenumber/\inserttotalframenumber}\end{beamercolorbox}}}
+\mode<all>
+\endinput

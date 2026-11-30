@@ -1,0 +1,294 @@
+% !TEX program = pdflatex
+% ST2-A | Radiografia de variables cualitativas | Arrabal-AID / Somos F5
+% Compilar con pdfLaTeX. Tema compatible incluido en beamerthemeArrabal.sty
+\documentclass[aspectratio=169,10pt,professionalfonts]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern,booktabs,tabularx,array,amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{babel,arrows.meta,positioning,calc}
+\usetheme{Arrabal}
+\graphicspath{{assets/}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\objetivo}[1]{\begin{block}{Idea esencial}#1\end{block}}
+\newcommand{\pregunta}[1]{\begin{alertblock}{Comprobacion de comprension}#1\end{alertblock}}
+\newcommand{\nblink}[1]{{\footnotesize\color{arrGray}Notebook: #1}}
+\newcommand{\sintetico}{{\scriptsize\color{arrGray}Datos sinteticos para fines educativos.}}
+\title[ST2-A · Cualitativas]{Radiografia de una variable cualitativa}
+\subtitle{Analisis univariante: escalas nominal y ordinal · ST2-A}
+\author{Bootcamp Data Analyst · Arrabal-AID / Somos F5}
+\date{3 microlecciones de 25 min + laboratorio Jupyter}
+\hypersetup{pdftitle={ST2-A Variables cualitativas - Arrabal},pdfauthor={Equipo docente Bootcamp Data Analyst}}
+\begin{document}
+
+\arrsesion{ST2-A / Apertura}
+\begin{frame}[plain]
+\titlepage
+\begin{center}\textcolor{arrOrange}{\rule{.72\linewidth}{2pt}}\end{center}
+\end{frame}
+
+\begin{frame}{Objetivo, recorrido y evidencia de aprendizaje}
+\begin{columns}[T]
+\column{.55\textwidth}
+\begin{block}{Al finalizar seras capaz de...}
+\begin{itemize}
+\item Reconocer N frente a O con la escala NOIR.
+\item Contar categorias, calcular porcentajes y detectar ausentes.
+\item Interpretar moda, mediana, cuartiles y graficos de barras.
+\item Comunicar sin esconder polarizacion o desacuerdo.
+\end{itemize}
+\end{block}
+\column{.42\textwidth}
+\begin{tabular}{@{}lr@{}}\toprule Etapa & Duracion\\\midrule A · Nominal & 25 min\\ B · Ordinal & 25 min\\ C · Decision & 25 min\\ Laboratorio guiado & 90 min\\\bottomrule\end{tabular}
+\end{columns}
+\medskip\objetivo{Entregable: un mini EDA univariante de una tienda digital, reproducible en Jupyter.}
+\end{frame}
+
+\arrsesion{A / Nominal · 00--25 min}
+\begin{frame}{Una media puede ocultar la historia real}
+\begin{columns}[c]
+\column{.48\textwidth}
+\centering\Large\textbf{2 respuestas: Mala}\par\vspace{2mm}\Large\textbf{2 respuestas: Excelente}
+\column{.48\textwidth}
+\[\frac{1+1+3+3}{4}=2\]
+\centering \textcolor{arrPurple}{\Large ``Regular''}\par\small (Nadie eligio esa opcion)
+\end{columns}
+\medskip\pregunta{Si un informe solo dice ``valoracion 2'', ¿describe bien la opinion de los clientes?}
+\nblink{01 · Pregunta disparadora}
+\end{frame}
+
+\begin{frame}{Recuperamos ST1: ¿nominal u ordinal?}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{block}{Nominal (N): distinguir}
+\textbf{Sin orden natural.} \par Metodo de pago: Bizum, Tarjeta, PayPal.\par Segmento: B2B, B2C.\par Solo podemos saber si dos valores son iguales.
+\end{block}
+\column{.48\textwidth}
+\begin{block}{Ordinal (O): ordenar}
+\textbf{Con jerarquia natural.}\par Satisfaccion: baja, media, alta.\par Triaje: leve, moderado, grave.\par Orden no implica saltos de igual tamano.
+\end{block}
+\end{columns}
+\pregunta{Si Bizum = 1 y Tarjeta = 2, ¿podemos afirmar que Tarjeta vale el doble?}
+\end{frame}
+
+\begin{frame}{¿Qué es un analisis univariante?}
+\centering
+\begin{tikzpicture}[node distance=8mm,every node/.style={align=center}]
+\node[draw=arrPurple,fill=arrLavender,rounded corners,minimum width=3cm,minimum height=1.25cm] (a){\textbf{Una columna}\\Metodo de pago};
+\node[draw=arrOrange,fill=arrPale,rounded corners,right=of a,minimum width=3cm,minimum height=1.25cm] (b){\textbf{Distribucion}\\Conteos y porcentajes};
+\node[draw=arrPurple,fill=arrFog,rounded corners,right=of b,minimum width=3cm,minimum height=1.25cm] (c){\textbf{Conclusion}\\Que predomina};
+\draw[-Latex,thick,arrOrange] (a)--(b);\draw[-Latex,thick,arrOrange] (b)--(c);
+\end{tikzpicture}
+\medskip\objetivo{Una variable cada vez. Primero recuentos, despues centro, dispersion y representacion.}
+\pregunta{¿Analizar juntos pago y satisfaccion sigue siendo univariante?}
+\end{frame}
+
+\begin{frame}{Caso de referencia: 11 clientes y dos variables}
+\centering
+\begin{tabular}{@{}rll|rll@{}}\toprule Cliente & Pago & Satisf. & Cliente & Pago & Satisf.\\\midrule
+1 & Bizum & 4 & 7 & Bizum & 4\\
+2 & Tarjeta & 5 & 8 & Bizum & 5\\
+3 & Bizum & 2 & 9 & Tarjeta & 4\\
+4 & PayPal & 4 & 10 & PayPal & 3\\
+5 & Tarjeta & 4 & 11 & Bizum & 4\\
+6 & Tarjeta & 1 & & & \\\bottomrule
+\end{tabular}
+\par\medskip\sintetico\quad\nblink{02 · DataFrame de 11 clientes}
+\pregunta{¿Cuantas filas hay? ¿Cual es la unidad de observacion?}
+\end{frame}
+
+\begin{frame}{Frecuencias absolutas y relativas en una nominal}
+\begin{columns}[T]
+\column{.53\textwidth}
+\begin{tabular}{@{}lrrr@{}}\toprule Pago & $f_i$ & $h_i=f_i/n$ & \%\\\midrule
+Bizum & 5 & 5/11 & 45,5\\
+Tarjeta & 4 & 4/11 & 36,4\\
+PayPal & 2 & 2/11 & 18,2\\\midrule
+Total & 11 & 1 & 100\\\bottomrule\end{tabular}
+\column{.43\textwidth}
+\textbf{Moda: Bizum}\par\medskip\textbf{¿Por qué?}\par Es la categoria mas observada, no la mas ``grande'' ni la mas rentable.
+\end{columns}
+\medskip\objetivo{Una distribucion se describe con todas sus categorias. Si solo reportamos la moda, perdemos contexto.}
+\nblink{03 · value\_counts y porcentajes}
+\end{frame}
+
+\begin{frame}{La visualizacion nominal: barras separadas}
+\centering
+\begin{tikzpicture}[x=1.3cm,y=.73cm]
+\draw[->,arrGray] (0,0)--(0,6.1) node[above,font=\scriptsize]{Clientes};
+\draw[->,arrGray] (0,0)--(6.6,0);
+\foreach \h in {1,2,3,4,5}{\draw[arrLine] (0,\h)--(6.2,\h);\node[left,font=\scriptsize] at (0,\h){\h};}
+\foreach \x/\lab/\val in {1.25/Bizum/5,3.2/Tarjeta/4,5.15/PayPal/2}{\fill[arrPurple!82] (\x-.47,0) rectangle (\x+.47,\val);\node[above,font=\small\bfseries] at (\x,\val){\val};\node[below,font=\small] at (\x,-.12){\lab};}
+\end{tikzpicture}
+\sintetico\par\nblink{03 · Tabla de barras con Pandas Styler}
+\end{frame}
+
+\begin{frame}{Frecuencias con valores ausentes: ¿qué es n?}
+\begin{columns}[T]
+\column{.52\textwidth}
+\begin{tabular}{@{}lr@{}}\toprule 60 registros sintéticos & Clientes\\\midrule
+Bizum & 26\\Tarjeta & 19\\PayPal & 9\\Transferencia & 4\\Sin dato & 2\\\midrule Total & 60\\\bottomrule\end{tabular}
+\column{.43\textwidth}
+\textbf{Sobre todas las filas:}\par $26/60 = 43,3\%$ Bizum.\par\medskip
+\textbf{Sobre casos validos:}\par $26/58 = 44,8\%$ Bizum.\par\medskip
+\small Ambos son correctos \emph{si se declara el denominador}.
+\end{columns}
+\pregunta{¿Se deben eliminar las dos filas para analizar otros atributos de esos clientes?}
+\nblink{04 · n total frente a n valido}
+\end{frame}
+
+\arrsesion{B / Ordinal · 25--50 min}
+\begin{frame}{La escala ordinal tiene secuencia, no distancia medida}
+\centering
+\begin{tikzpicture}[x=2.3cm,y=1cm]
+\foreach \x/\txt/\n in {0/Muy baja/1,1/Baja/2,2/Neutra/3,3/Alta/4,4/Muy alta/5}{
+\fill[arrLavender] (\x,0) rectangle (\x+.85,1.3);\node[font=\Large\bfseries,text=arrPurple] at (\x+.425,.85){\n};\node[font=\scriptsize] at (\x+.425,.35){\txt};}
+\end{tikzpicture}
+\medskip\objetivo{Podemos comparar posiciones. No sabemos si la distancia percibida de 1 a 2 equivale a la de 4 a 5.}
+\pregunta{¿Por qué una media de puntuaciones 1--5 exige una hipotesis adicional?}
+\end{frame}
+
+\begin{frame}{Ordenar primero: ¿qué respuesta queda en el centro?}
+\centering
+\[1\quad 2\quad 3\quad 4\quad 4\quad \boxed{\mathbf{4}}\quad 4\quad 4\quad 4\quad 5\quad 5\]
+\begin{columns}[T]
+\column{.48\textwidth}\begin{block}{Mediana}\(n=11\Rightarrow (n+1)/2=6\).\par La sexta respuesta es \textbf{4 (Satisfecho)}.
+\end{block}
+\column{.48\textwidth}\begin{block}{Moda}El nivel \textbf{4} aparece seis veces.\par Es el nivel mas frecuente.
+\end{block}
+\end{columns}
+\pregunta{Si la mediana es 4, ¿significa que todas las personas estan satisfechas?}
+\nblink{05 · Mediana y moda ordinal}
+\end{frame}
+
+\begin{frame}{Cuartiles ordinales: indicar categorias, no metros}
+\begin{columns}[T]
+\column{.48\textwidth}\begin{block}{$Q_1$: mitad inferior}\centering $1,\ 2,\ \boxed{3},\ 4,\ 4$\\\medskip\textbf{Q1 = 3 (Neutro)}\end{block}
+\column{.48\textwidth}\begin{block}{$Q_3$: mitad superior}\centering $4,\ 4,\ \boxed{4},\ 5,\ 5$\\\medskip\textbf{Q3 = 4 (Satisfecho)}\end{block}
+\end{columns}
+\small\textcolor{arrGray}{Metodo docente: medianas de cada mitad, excluyendo la mediana central cuando n es impar. Otros algoritmos de percentiles pueden dar limites distintos.}
+\objetivo{Reportar ``50\% central entre las categorias 3 y 4''. Restar $4-3$ solo cuenta saltos codificados; no mide una distancia psicologica.}
+\nblink{06 · Cuartiles por posiciones}
+\end{frame}
+
+\begin{frame}{Grafico de barras ordinal: el orden importa}
+\centering
+\begin{tikzpicture}[x=1.7cm,y=.39cm]
+\draw[->,arrGray] (.1,0)--(.1,6.9) node[above,font=\scriptsize]{Frecuencia};
+\draw[->,arrGray] (.1,0)--(6.2,0);
+\foreach \x/\val in {1/1,2/1,3/1,4/6,5/2}{\fill[arrPurple!78] (\x-.35,0) rectangle (\x+.35,\val);\node[above,font=\small\bfseries] at (\x,\val){\val};\node[below,font=\scriptsize] at (\x,-.10){\x};}
+\end{tikzpicture}
+\par\sintetico
+\medskip\objetivo{Ordenar por nivel (1,2,3,4,5), no por frecuencia, para preservar la escala ordinal.}
+\nblink{05 · Frecuencias reindexadas}
+\end{frame}
+
+\begin{frame}{Frecuencia acumulada: interpretar un umbral}
+\centering
+\begin{tabular}{@{}lrrrrr@{}}\toprule Nivel & 1 & 2 & 3 & 4 & 5\\\midrule
+Frecuencia & 1 & 1 & 1 & 6 & 2\\
+Acumulada & 1 & 2 & 3 & 9 & 11\\
+\% acumulado & 9,1 & 18,2 & 27,3 & 81,8 & 100\\\bottomrule\end{tabular}
+\medskip\begin{block}{Pregunta de negocio}\textbf{¿Cuantos clientes dieron una satisfaccion 3 o inferior?} Tres de once (27,3\%).\end{block}
+\pregunta{¿Cuantos clientes dieron 4 o 5? ¿Es suficiente para afirmar que no hay problemas de entrega?}
+\nblink{05 · cumsum()}
+\end{frame}
+
+\arrsesion{C / Critica y comunicacion · 50--75 min}
+\begin{frame}{Dos equipos, la misma media numerica, historias opuestas}
+\begin{columns}[T]
+\column{.48\textwidth}\begin{block}{Equipo Alfa · 100 respuestas}\centering
+\begin{tikzpicture}[x=.95cm,y=.039cm]\draw[->] (0,0)--(5.3,0);\foreach \i/\v in {1/50,2/0,3/0,4/0,5/50}{\fill[arrOrange!85] (\i-.35,0) rectangle (\i+.35,\v);\node[above,font=\scriptsize] at (\i,\v){\v};\node[below,font=\scriptsize] at (\i,0){\i};}\end{tikzpicture}\\\small Polarizado
+\end{block}
+\column{.48\textwidth}\begin{block}{Equipo Beta · 100 respuestas}\centering
+\begin{tikzpicture}[x=.95cm,y=.020cm]\draw[->] (0,0)--(5.3,0);\foreach \i/\v in {1/0,2/0,3/100,4/0,5/0}{\fill[arrPurple!85] (\i-.35,0) rectangle (\i+.35,\v);\node[above,font=\scriptsize] at (\i,\v){\v};\node[below,font=\scriptsize] at (\i,0){\i};}\end{tikzpicture}\\\small Consenso neutro
+\end{block}
+\end{columns}
+\objetivo{Si calculamos promedios de los codigos ambos dan 3. La distribucion muestra la diferencia.}
+\nblink{07 · Alfa frente a Beta}
+\end{frame}
+
+\begin{frame}{¿Cuáles son las medidas que debemos comunicar?}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.35cm}X X@{}}\toprule & \textbf{Nominal} & \textbf{Ordinal}\\\midrule
+Distribucion & Frecuencias y porcentajes & Frecuencias ordenadas y acumuladas\\
+Centro & Moda (puede empatar) & Moda y mediana\\
+Variacion & Diversidad/concentracion de categorias & Q1--Q3 por categoria, extremos y distribucion\\
+Visualizacion & Barras separadas & Barras en orden natural\\
+Error tipico & Media de codigos arbitrarios & Media individual presentada sin cautelas\\\bottomrule
+\end{tabularx}
+\medskip\objetivo{En ordinales individuales la media puede usarse bajo supuestos explicitos en algunos contextos, pero no sustituye la distribucion.}
+\end{frame}
+
+\begin{frame}{Ejercicio de aula: triaje de urgencias}
+\begin{block}{Nueve registros simulados}
+Leve, Moderado, Grave, Leve, Moderado, Leve, Moderado, Moderado, Grave.
+\end{block}
+\begin{enumerate}
+\item ¿Es N u O? Justifica la respuesta.
+\item Ordena de menor a mayor gravedad.
+\item Identifica la moda y la mediana.
+\item ¿Seria correcta una media de 1, 2 y 3 sin aclaraciones?
+\end{enumerate}
+\pregunta{Resolver primero sin Python. Comparar despues con el notebook.}
+\nblink{08 · Reto triaje}
+\end{frame}
+
+\begin{frame}{Un resultado no es un insight de negocio}
+\begin{columns}[T]
+\column{.48\textwidth}\begin{block}{Solo una cifra}\textbf{``Bizum: 45,5\%.''}\par No conocemos tamaño muestral, alternativas ni calidad del dato.\end{block}
+\column{.48\textwidth}\begin{block}{Comunicacion completa}\textbf{``5 de 11 clientes (45,5\%) usaron Bizum.''}\par Le siguio Tarjeta (4 de 11; 36,4\%). Datos de ejemplo.\end{block}
+\end{columns}
+\objetivo{Toda conclusion debe enlazar: metrica + denominador + contexto + limitacion.}
+\end{frame}
+
+\begin{frame}{Diseña el mini EDA: cinco equipos, una tienda}
+\begin{tabularx}{\linewidth}{@{}p{2cm}X@{}}\toprule Equipo & Enfoque del contraste\\\midrule
+1 & Metodo de pago: todas las categorias\\
+2 & Satisfaccion: orden, moda y mediana\\
+3 & Valores ausentes y denominadores\\
+4 & Equipo Alfa: polarizacion\\
+5 & Equipo Beta: neutralidad y comparacion\\\bottomrule\end{tabularx}
+\medskip\objetivo{Mismo dataset sintetico para todos. Puesta en comun: una conclusion con evidencia y una limitacion.}
+\nblink{Practica en grupos + consolidacion individual}
+\end{frame}
+
+\begin{frame}{Ruta del laboratorio Jupyter}
+\begin{enumerate}
+\item Crear un DataFrame y entender cada columna (11 clientes).
+\item Tablas de frecuencias nominales y porcentajes.
+\item Escala ordinal: moda, mediana, cuartiles por posiciones.
+\item Crear 60 registros sintéticos sin descargar archivos.
+\item Analizar faltantes, comparar distribuciones, resolver triaje.
+\item Escribir dos conclusiones justificadas.
+\end{enumerate}
+\medskip\objetivo{Solo Python basico, Pandas y NumPy. El notebook genera todos los datos.}
+\pregunta{¿Qué comprobarias antes de publicar una grafica de porcentajes?}
+\end{frame}
+
+\begin{frame}{Criterios de validacion y cierre}
+\begin{itemize}
+\item[$\square$] He clasificado ambas variables segun NOIR y justificado por que.
+\item[$\square$] He comprobado que las frecuencias suman el tamaño correcto.
+\item[$\square$] He declarado el denominador de cada porcentaje.
+\item[$\square$] He respetado el orden de las categorias ordinales.
+\item[$\square$] He evitado interpretar medias nominales o distancias ordinales no justificadas.
+\item[$\square$] He escrito al menos una conclusion con evidencia y limitacion.
+\end{itemize}
+\medskip\textcolor{arrPurple}{\textbf{Siguiente paso:} completar EDA univariante de cuantitativas (ST2-B) y explorar relaciones en unidades posteriores.}
+\end{frame}
+
+\begin{frame}{Glosario minimo de consulta}
+\small\begin{tabularx}{\textwidth}{@{}p{3.4cm}X@{}}\toprule Concepto & Definicion para usar en el notebook\\\midrule
+Frecuencia absoluta & Cantidad de observaciones de una categoria $f_i$.\\
+Frecuencia relativa & Parte del total de observaciones $h_i=f_i/n$.\\
+Moda & Categoria con mayor frecuencia (puede haber empates).\\
+Mediana & Categoria central tras ordenar observaciones.\\
+Cuartiles & Categorias que delimitan tramos de la distribucion ordenada.\\
+Ausente & Valor no observado; no equivale automaticamente a cero.\\
+Polarizacion & Respuestas concentradas en extremos opuestos.\\\bottomrule\end{tabularx}
+\end{frame}
+
+\end{document}
